@@ -2,7 +2,7 @@
 
 import { useState, useRef } from "react"
 import { FiPlus, FiSend } from "react-icons/fi"
-import { MessageType } from "@prisma/client"
+import { MessageType } from "@/lib/messageType"
 import ChecklistComposer from "./modals/ChecklistComposer"
 import { useSendMessage } from "@/hooks/useMessages"
 

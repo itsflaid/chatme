@@ -122,8 +122,8 @@ export const messageRouter = router({
   update: rateLimitedProcedure
     .input(z.object({
       id: z.string(),
-      text: z.string().optional(),
-      remindSnoozeAt: z.string().nullable().optional(),
+      text: z.string().max(10000).optional(),
+      remindSnoozeAt: z.string().max(40).nullable().optional(),
     }))
     .mutation(async ({ ctx, input }) => {
       const { id, ...rest } = input
@@ -134,7 +134,13 @@ export const messageRouter = router({
         if (!data.text) throw new TRPCError({ code: "BAD_REQUEST", message: "Catatan tidak boleh kosong" })
         data.editedAt = new Date()
       }
-      if (typeof data.remindSnoozeAt === "string") data.remindSnoozeAt = new Date(data.remindSnoozeAt as string)
+      if (typeof data.remindSnoozeAt === "string") {
+        const parsed = new Date(data.remindSnoozeAt as string)
+        if (Number.isNaN(parsed.getTime())) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Tanggal tunda tidak valid" })
+        }
+        data.remindSnoozeAt = parsed
+      }
       if ("remindSnoozeAt" in data) data.remindNotifiedAt = null
 
       const owned = await ctx.prisma.message.findFirst({
@@ -186,12 +192,20 @@ export const messageRouter = router({
 
   //set / hapus reminder
   setReminder: protectedProcedure
-    .input(z.object({ id: z.string(), remindAt: z.string().nullable() }))
+    .input(z.object({ id: z.string(), remindAt: z.string().max(40).nullable() }))
     .mutation(async ({ ctx, input }) => {
+      let remindAt: Date | null = null
+      if (input.remindAt) {
+        remindAt = new Date(input.remindAt)
+        if (Number.isNaN(remindAt.getTime())) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Tanggal pengingat tidak valid" })
+        }
+      }
+
       const result = await ctx.prisma.message.updateMany({
         where: { id: input.id, userId: ctx.userId },
         data: {
-          remindAt: input.remindAt ? new Date(input.remindAt) : null,
+          remindAt,
           isRemindDone: false,
           remindNotifiedAt: null,
           // Naikkan versi tiap kali remindAt berubah, biar job QStash lama (kalau ada)
@@ -298,8 +312,8 @@ export const messageRouter = router({
   updateChecklist: protectedProcedure
     .input(z.object({
       id: z.string(),
-      title: z.string(),
-      items: z.array(z.object({ text: z.string(), isDone: z.boolean() })),
+      title: z.string().max(200),
+      items: z.array(z.object({ text: z.string().max(500), isDone: z.boolean() })).max(20),
     }))
     .mutation(async ({ ctx, input }) => {
       const normalizedTitle = input.title.trim()

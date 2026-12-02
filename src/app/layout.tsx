@@ -15,6 +15,7 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_URL || "https://chatme-jet.vercel.app"),
   title: "Chatme",
   description: "Your second brain, in a chat.",
   

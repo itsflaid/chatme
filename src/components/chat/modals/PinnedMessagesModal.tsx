@@ -1,7 +1,7 @@
 "use client"
 
 import { FiX, FiBookmark, FiCheck } from "react-icons/fi"
-import { Message } from "@prisma/client"
+import type { Message } from "@prisma/client"
 import { useQueryClient } from "@tanstack/react-query"
 import { getRoomsKey } from "@/hooks/useMessages"
 import { trpc } from "@/lib/trpc"

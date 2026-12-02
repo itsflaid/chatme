@@ -199,7 +199,7 @@ export default function RoomItem({
       >
         <Image
           src={getRoomIconSrc(icon)}
-          alt={icon}
+          alt=""
           width={46}
           height={46}
           className="object-contain"

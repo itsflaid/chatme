@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated file dari Serwist saat build.
     "public/sw.js",
+    // Skill & agent pihak ketiga.
+    ".opencode/**",
   ]),
 ]);
 

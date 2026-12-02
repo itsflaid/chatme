@@ -1,8 +1,12 @@
 import type { ReactNode } from "react"
 
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
 export function highlightText(text: string, query: string): ReactNode {
   if (!query.trim()) return <>{text}</>
-  const parts = text.split(new RegExp(`(${query})`, "gi"))
+  const parts = text.split(new RegExp(`(${escapeRegExp(query)})`, "gi"))
 
   return (
     <>

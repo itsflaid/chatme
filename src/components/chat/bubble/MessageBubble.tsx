@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, memo } from "react"
-import { Message } from "@prisma/client"
+import type { Message } from "@prisma/client"
 import { IoCheckmarkDone } from "react-icons/io5"
 import { FiBell, FiBookmark, FiCheck, FiClock, FiX, FiAlertCircle } from "react-icons/fi"
 import { parseFormattedText } from "@/lib/messageFormat"

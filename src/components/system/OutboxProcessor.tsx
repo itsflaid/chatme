@@ -43,10 +43,11 @@ export default function OutboxProcessor() {
   useEffect(() => {
     drain()
     window.addEventListener("online", drain)
-    const interval = window.setInterval(drain, POLL_INTERVAL_MS)
+    const hasPending = outbox.some((item) => item.status === "pending")
+    const interval = hasPending ? window.setInterval(drain, POLL_INTERVAL_MS) : null
     return () => {
       window.removeEventListener("online", drain)
-      window.clearInterval(interval)
+      if (interval !== null) window.clearInterval(interval)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [outbox])
