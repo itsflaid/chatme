@@ -29,17 +29,16 @@
     "autoprefixer": "^10.5.0",
     "framer-motion": "^12.38.0",
     "idb-keyval": "^6.2.5",
-    "next": "^16.2.12",
+    "next": "^16.4.6",
     "next-auth": "^5.0.0-beta.31",
     "postcss": "^8.5.10",
-    "prisma": "^6.19.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-icons": "^5.6.0",
     "superjson": "^2.2.6",
     "tailwindcss": "^3.4.19",
     "web-push": "^3.6.7",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -47,7 +46,8 @@
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
     "eslint": "^9",
-    "eslint-config-next": "^16.2.12",
+    "eslint-config-next": "^16.4.6",
+    "prisma": "^6.19.3",
     "serwist": "^9.5.11",
     "typescript": "^5"
   }

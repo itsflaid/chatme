@@ -10,7 +10,7 @@ import UndoToast from "./UndoToast"
 import ClearMessagesModal from "./modals/ClearMessagesModal"
 import { MessageActionsProvider, useMessageActions } from "@/hooks/useMessageActions"
 import { useMarkRemindedAndDone, useClearMessages, useClearBotMessages } from "@/hooks/useMessages"
-import { MessageType } from "@prisma/client"
+import { MessageType } from "@/lib/messageType"
 import type { ChatMessage } from "@/types/chat"
 
 type Props = {

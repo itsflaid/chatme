@@ -1,6 +1,6 @@
 "use client"
 
-import { Message } from "@prisma/client"
+import type { Message } from "@prisma/client"
 import { FiX, FiCheck, FiBell } from "react-icons/fi"
 import { BottomSheet } from "@/components/ui/BottomSheet"
 

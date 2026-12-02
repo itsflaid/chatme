@@ -37,7 +37,7 @@ export async function sendPushToUser(prisma: PrismaClientExtended, userId: strin
         if (statusCode === 404 || statusCode === 410) {
           await prisma.pushSubscription.delete({ where: { id: sub.id } }).catch(() => {})
         } else {
-          console.error("[webpush] gagal kirim ke", sub.endpoint, "status:", statusCode, "body:", body, err)
+          console.error("[webpush] gagal kirim ke subscription", sub.id, "status:", statusCode, "body:", body, err)
         }
       }
     })

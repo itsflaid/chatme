@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { trpc } from "@/lib/trpc"
 import { getQueryKey } from "@trpc/react-query"
 import { broadcastInvalidate } from "@/lib/broadcastSync"
-import { MessageType } from "@prisma/client"
+import { MessageType } from "@/lib/messageType"
 import {
   addOutboxItem,
   updateOutboxItem,

@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion"
 import { useState, useEffect, memo } from "react"
-import { Message } from "@prisma/client"
+import type { Message } from "@prisma/client"
 import { FiBell, FiClock, FiCheck } from "react-icons/fi"
 import Image from "next/image"
 

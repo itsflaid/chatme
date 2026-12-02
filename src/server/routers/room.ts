@@ -14,9 +14,9 @@ export const roomRouter = router({
   //buat room baru
   create: strictRateLimitedProcedure
     .input(z.object({
-      name: z.string().min(1),
+      name: z.string().min(1).max(80),
       icon: z.string().regex(ROOM_ICON_REGEX).optional(),
-      description: z.string().optional(),
+      description: z.string().max(500).optional(),
     }))
     .mutation(async ({ ctx, input }) => {
       return ctx.prisma.room.create({
@@ -33,9 +33,9 @@ export const roomRouter = router({
   update: protectedProcedure
     .input(z.object({
       id: z.string(),
-      name: z.string().optional(),
+      name: z.string().max(80).optional(),
       icon: z.string().regex(ROOM_ICON_REGEX).optional(),
-      description: z.string().nullable().optional(),
+      description: z.string().max(500).nullable().optional(),
     }))
     .mutation(async ({ ctx, input }) => {
       const result = await ctx.prisma.room.updateMany({
