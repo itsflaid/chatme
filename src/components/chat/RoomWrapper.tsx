@@ -43,7 +43,7 @@ export default function RoomWrapper({ roomId }: Props) {
       loading={isLoading}
       loadingMore={isFetchingNextPage}
       hasMore={hasNextPage ?? false}
-      onLoadMore={() => fetchNextPage()}
+      onLoadMore={() => fetchNextPage({ cancelRefetch: false })}
     />
   )
 }
