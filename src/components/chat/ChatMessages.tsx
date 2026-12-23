@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useMemo, useState, useCallback } from "react"
+import { useEffect, useLayoutEffect, useRef, useMemo, useState, useCallback } from "react"
 import { FiArrowDown, FiMessageCircle } from "react-icons/fi"
 import BubbleWrapper from "./bubble/BubbleWrapper"
 import BotBubble from "./bubble/BotBubble"
@@ -25,6 +25,8 @@ type Props = {
 }
 
 const SCROLL_THRESHOLD = 400
+// jarak dari atas saat halaman lama mulai diambil
+const PRELOAD_MARGIN = 1500
 
 function getDateLabel(date: Date): string {
   const today = new Date()
@@ -113,7 +115,8 @@ export default function ChatMessages({
   const activeRef = useRef<HTMLDivElement>(null)
   const prevMessageCountRef = useRef(messages.length)
   const prevLastIdRef = useRef(messages[messages.length - 1]?.id ?? null)
-  const prevScrollRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null)
+  const fromBottomRef = useRef(0)
+  const prevFirstIdRef = useRef<string | null>(null)
   const pendingTempIds = useRef(new Set<string>())
   const [isNearBottom, setIsNearBottom] = useState(true)
 
@@ -122,6 +125,7 @@ export default function ChatMessages({
     if (!el) return
     const dist = el.scrollHeight - el.scrollTop - el.clientHeight
     setIsNearBottom(dist < SCROLL_THRESHOLD)
+    fromBottomRef.current = el.scrollHeight - el.scrollTop
   }, [])
 
   useEffect(() => {
@@ -142,32 +146,26 @@ export default function ChatMessages({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) {
-          const container = containerRef.current
-          if (container) {
-            prevScrollRef.current = {
-              scrollHeight: container.scrollHeight,
-              scrollTop: container.scrollTop,
-            }
-          }
-          onLoadMore()
-        }
+        if (entries[0].isIntersecting) onLoadMore()
       },
-      { rootMargin: "200px 0px 0px 0px" }
+      { root: containerRef.current, rootMargin: `${PRELOAD_MARGIN}px 0px 0px 0px` }
     )
 
     observer.observe(sentinelRef.current)
     return () => observer.disconnect()
   }, [hasMore, onLoadMore, messages.length])
 
-  useEffect(() => {
-    if (prevScrollRef.current && containerRef.current) {
-      const { scrollHeight: oldHeight, scrollTop: oldTop } = prevScrollRef.current
-      const newHeight = containerRef.current.scrollHeight
-      containerRef.current.scrollTop = newHeight - (oldHeight - oldTop)
-      prevScrollRef.current = null
+  // jaga posisi baca saat pesan lama disisipkan di atas, sebelum layar digambar
+  useLayoutEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const firstId = messages[0]?.id ?? null
+    if (prevFirstIdRef.current && firstId !== prevFirstIdRef.current) {
+      el.scrollTop = el.scrollHeight - fromBottomRef.current
     }
-  }, [messages.length])
+    prevFirstIdRef.current = firstId
+    fromBottomRef.current = el.scrollHeight - el.scrollTop
+  }, [messages])
 
   useEffect(() => {
     if (searchQuery) return
@@ -259,18 +257,9 @@ export default function ChatMessages({
     <div className="relative flex-1 min-h-0">
       <div
         ref={containerRef}
-        className="absolute inset-0 overflow-y-auto px-3 sm:px-10 py-5 flex flex-col gap-2"
+        className="absolute inset-0 overflow-y-auto px-3 sm:px-10 py-5 flex flex-col gap-2 [overflow-anchor:none]"
       >
         <div ref={sentinelRef} className="h-1 w-full" />
-
-        {loadingMore && (
-          <div className="flex justify-center py-2">
-            <div className="neo-card rotate-1 rounded-lg bg-[var(--surface2)] px-4 py-2 text-xs font-semibold text-[var(--text3)] flex items-center gap-2">
-              <span className="inline-block w-3 h-3 border-2 border-[var(--text3)] border-t-transparent rounded-full animate-spin" />
-              Memuat catatan lama...
-            </div>
-          </div>
-        )}
 
         {grouped.map((group) => (
           <div key={group.dateLabel}>
@@ -334,6 +323,15 @@ export default function ChatMessages({
         ))}
         <div ref={bottomRef} />
       </div>
+
+      {loadingMore && (
+        <div className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center">
+          <div className="neo-card rotate-1 rounded-lg bg-[var(--surface2)] px-4 py-2 text-xs font-semibold text-[var(--text3)] flex items-center gap-2">
+            <span className="inline-block w-3 h-3 border-2 border-[var(--text3)] border-t-transparent rounded-full animate-spin" />
+            Memuat catatan lama...
+          </div>
+        </div>
+      )}
 
       {!isNearBottom && (
         <button
