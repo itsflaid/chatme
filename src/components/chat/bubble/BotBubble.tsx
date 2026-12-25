@@ -45,18 +45,25 @@ const BotBubble = memo(function BotBubble({
     const el = document.getElementById(cardId)
     if (!el) return
 
+    let removeTimeout: ReturnType<typeof setTimeout>
+    let interval: ReturnType<typeof setInterval>
+
     const shake = () => {
       el.classList.add("animate-shake")
-      setTimeout(() => el.classList.remove("animate-shake"), 600)
+      removeTimeout = setTimeout(() => el.classList.remove("animate-shake"), 600)
     }
 
     const jitter = Math.random() * 1000
-    const timeoutId = setTimeout(() => {
+    const startTimeout = setTimeout(() => {
       shake()
-      const interval = setInterval(shake, 5000)
-      return () => clearInterval(interval)
+      interval = setInterval(shake, 5000)
     }, jitter)
-    return () => clearTimeout(timeoutId)
+
+    return () => {
+      clearTimeout(startTimeout)
+      clearTimeout(removeTimeout)
+      clearInterval(interval)
+    }
   }, [cardId, showCard])
 
   function handleDone() {
