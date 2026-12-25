@@ -32,7 +32,7 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
   const [snoozeBotId, setSnoozeBotId] = useState<string | null>(null)
   const [snoozeSourceId, setSnoozeSourceId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [matchOffset, setMatchOffset] = useState(0)
   const [undoMessageId, setUndoMessageId] = useState<string | null>(null)
   const [selectionMode, setSelectionMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -60,9 +60,11 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searching, hasMore, messages.length])
 
+  const activeIndex = Math.max(0, matchedMessages.length - 1 - matchOffset)
+
   function handleSearch(query: string) {
     setSearchQuery(query)
-    setActiveIndex(0)
+    setMatchOffset(0)
   }
 
   const handleBotDone = useCallback((botMessageId: string, sourceMessageId: string) => {
@@ -218,7 +220,7 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
           </span>
           <div className="flex items-center gap-1">
             <button
-              onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
+              onClick={() => setMatchOffset((offset) => Math.min(matchedMessages.length - 1, offset + 1))}
               disabled={activeIndex === 0 || matchedMessages.length === 0}
               className="p-1 rounded-lg transition-opacity disabled:opacity-30 hover:bg-[var(--surface2)]"
               style={{ color: "var(--text2)" }}
@@ -226,7 +228,7 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
               <FiChevronUp size={16} />
             </button>
             <button
-              onClick={() => setActiveIndex((i) => Math.min(matchedMessages.length - 1, i + 1))}
+              onClick={() => setMatchOffset((offset) => Math.max(0, offset - 1))}
               disabled={activeIndex === matchedMessages.length - 1 || matchedMessages.length === 0}
               className="p-1 rounded-lg transition-opacity disabled:opacity-30 hover:bg-[var(--surface2)]"
               style={{ color: "var(--text2)" }}
@@ -236,7 +238,7 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
             <button
               onClick={() => {
                 setSearchQuery("")
-                setActiveIndex(0)
+                setMatchOffset(0)
               }}
               className="p-1 rounded-lg hover:bg-[var(--surface2)] ml-1"
               style={{ color: "var(--text3)" }}
