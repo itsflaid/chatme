@@ -21,12 +21,17 @@ export default function PinnedMessagesModal({ messages, onClose }: Props) {
 
   async function handleUnpin(messageId: string) {
     await utils.client.message.togglePin.mutate({ id: messageId, isPinned: false })
-    queryClient.invalidateQueries({ queryKey: roomsKey })
+    refreshAfterChange()
   }
 
   async function handleDone(messageId: string) {
     await utils.client.message.toggleDone.mutate({ id: messageId, status: "DONE" })
     await utils.client.message.togglePin.mutate({ id: messageId, isPinned: false })
+    refreshAfterChange()
+  }
+
+  function refreshAfterChange() {
+    utils.message.invalidate()
     queryClient.invalidateQueries({ queryKey: roomsKey })
   }
 

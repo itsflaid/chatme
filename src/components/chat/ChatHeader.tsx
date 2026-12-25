@@ -14,6 +14,7 @@ import ReminderListModal from "./modals/ReminderListModal"
 import ClearMessagesModal from "./modals/ClearMessagesModal"
 import { getRoomIconSrc } from "@/lib/roomIcons"
 import SidebarToggleButton from "@/components/layouts/SidebarToggleButton"
+import { useRoomPinnedMessages } from "@/hooks/useMessages"
 
 type Props = {
   roomId: string
@@ -78,6 +79,7 @@ export default function ChatHeader({
   const [showClear, setShowClear] = useState(false)
   const [showClearBots, setShowClearBots] = useState(false)
   const [showMobileSearch, setShowMobileSearch] = useState(false)
+  const pinnedQuery = useRoomPinnedMessages(roomId, showPinned)
 
   useEffect(() => {
     if (!selectionMode) return
@@ -330,7 +332,7 @@ export default function ChatHeader({
 
       {showPinned && (
         <PinnedMessagesModal
-          messages={messages}
+          messages={pinnedQuery.data ?? messages}
           onClose={() => setShowPinned(false)}
         />
       )}
