@@ -16,6 +16,7 @@ import {
   type OutboxItem,
 } from "@/lib/outbox"
 import { classifySendError } from "@/lib/sendErrorClassifier"
+import { nextCursor, redistributePages } from "@/lib/messagePages"
 import type { ChatMessage } from "@/types/chat"
 import type { RoomData } from "./useRooms"
 
@@ -50,8 +51,7 @@ export function useMessagesQuery(roomId: string) {
   return trpc.message.list.useInfiniteQuery(
     { roomId, limit: MESSAGES_LIMIT },
     {
-      getNextPageParam: (lastPage) =>
-        lastPage.hasMore ? lastPage.messages[0]?.id : undefined,
+      getNextPageParam: (_lastPage, allPages) => nextCursor(allPages),
       select: (data) => {
         const all = data.pages.flatMap((p) => p.messages)
         const unique = new Map(all.map((m) => [m.id, m]))
@@ -114,14 +114,7 @@ export function updateMessagesCacheFlatten(
       return { pageParams: [undefined], pages: [{ messages: seeded, hasMore: false }] }
     }
     const all = old.pages.flatMap((p) => p.messages)
-    const updated = updater(all)
-    const pageSize = old.pages[old.pages.length - 1]?.messages.length || MESSAGES_LIMIT
-    const pages: { messages: ChatMessage[]; hasMore: boolean }[] = []
-    for (let i = 0; i < updated.length; i += pageSize) {
-      pages.push({ messages: updated.slice(i, i + pageSize), hasMore: true })
-    }
-    if (pages.length > 0) pages[pages.length - 1].hasMore = old.pages[old.pages.length - 1]?.hasMore ?? false
-    return { ...old, pages }
+    return { ...old, pages: redistributePages(old.pages, updater(all)) }
   })
 }
 
