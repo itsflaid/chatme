@@ -66,7 +66,7 @@ export function useMessagesQuery(roomId: string) {
 // ── Room info queries ───────────────────────────────────────────────────
 
 export function useRoomPinnedMessages(roomId: string, enabled: boolean) {
-  return trpc.message.listPinned.useQuery({ roomId }, { enabled })
+  return trpc.message.listPinned.useQuery({ roomId }, { enabled, staleTime: 0 })
 }
 
 export function useRoomActiveReminders(roomId: string, enabled: boolean) {
