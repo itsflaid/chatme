@@ -265,6 +265,10 @@ export const messageRouter = router({
     })
     if (!room) throw new TRPCError({ code: "NOT_FOUND" })
 
+    await ctx.prisma.message.updateMany({
+      where: { roomId: input.roomId, isBot: true, isRemindDone: false },
+      data: { isRemindDone: true },
+    })
     await ctx.prisma.message.deleteMany({
       where: { roomId: input.roomId, isBot: false },
     })
@@ -301,6 +305,10 @@ export const messageRouter = router({
       })
       if (existing) await cancelReminderJob(ctx.prisma, existing)
 
+      await ctx.prisma.message.updateMany({
+        where: { sourceMessageId: input.id, userId: ctx.userId },
+        data: { isRemindDone: true },
+      })
       await ctx.prisma.message.deleteMany({
         where: { id: input.id, userId: ctx.userId },
       })

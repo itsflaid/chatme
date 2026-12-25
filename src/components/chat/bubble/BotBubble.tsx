@@ -28,7 +28,7 @@ const BotBubble = memo(function BotBubble({
   const [cardStatus, setCardStatus] = useState<"idle" | "done" | "snoozed">("idle")
 
   // Derive state langsung dari prop (paling clean & menghindari warning)
-  const showCard = !message.isRemindDone
+  const showCard = !message.isRemindDone && Boolean(message.sourceMessageId)
 
   const time = new Date(message.createdAt).toLocaleTimeString("id-ID", {
     hour: "2-digit",
@@ -161,4 +161,4 @@ const BotBubble = memo(function BotBubble({
   )
 })
 
-export default BotBubble
+export default BotBubble

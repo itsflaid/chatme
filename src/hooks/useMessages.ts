@@ -171,6 +171,12 @@ function adjustRoomUnfinishedCount(
   })
 }
 
+function closeReminderCards(messages: ChatMessage[], sourceId: string) {
+  return messages.map((m) =>
+    m.sourceMessageId === sourceId && !m.isRemindDone ? { ...m, isRemindDone: true } : m
+  )
+}
+
 function getMessagesFromCache(
   queryClient: ReturnType<typeof useQueryClient>,
   messagesKey: ReturnType<typeof getQueryKey>
@@ -466,7 +472,8 @@ export function useDeleteMessage(roomId: string) {
   const roomsKey = getRoomsKey()
 
   const mutation = trpc.message.delete.useMutation({
-    onSuccess: () => {
+    onSuccess: (_result, { id }) => {
+      updateMessagesCache(queryClient, messagesKey, (msgs) => closeReminderCards(msgs, id))
       broadcastInvalidate(messagesKey)
       broadcastInvalidate(roomsKey)
     },
