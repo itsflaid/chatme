@@ -11,9 +11,17 @@ export function useLogout() {
 
   async function logout() {
     if (loggingOut) return
+    if (!navigator.onLine) {
+      window.alert("Kamu sedang offline. Sambungkan internet dulu untuk logout.")
+      return
+    }
     setLoggingOut(true)
-    await cleanupClientSession((endpoint) => utils.client.push.unsubscribe.mutate({ endpoint }))
-    await signOut({ callbackUrl: "/login" })
+    try {
+      await cleanupClientSession((endpoint) => utils.client.push.unsubscribe.mutate({ endpoint }))
+      await signOut({ callbackUrl: "/login" })
+    } finally {
+      setLoggingOut(false)
+    }
   }
 
   return { logout, loggingOut }
