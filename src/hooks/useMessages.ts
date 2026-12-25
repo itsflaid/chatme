@@ -609,7 +609,7 @@ export function useSetReminder(roomId: string) {
       await queryClient.cancelQueries({ queryKey: messagesKey })
       const previous = queryClient.getQueryData(messagesKey)
       updateMessagesCache(queryClient, messagesKey, (msgs) =>
-        msgs.map((m) =>
+        closeReminderCards(msgs, id).map((m) =>
           m.id === id ? { ...m, remindAt: remindAt ? new Date(remindAt) : null, isRemindDone: false } : m
         )
       )
@@ -635,7 +635,7 @@ export function useMarkReminded(roomId: string) {
       await queryClient.cancelQueries({ queryKey: messagesKey })
       const previous = queryClient.getQueryData(messagesKey)
       updateMessagesCache(queryClient, messagesKey, (msgs) =>
-        msgs.map((m) => (m.id === id ? { ...m, isRemindDone: true } : m))
+        closeReminderCards(msgs, id).map((m) => (m.id === id ? { ...m, isRemindDone: true } : m))
       )
       return { previous }
     },
@@ -661,7 +661,7 @@ export function useMarkRemindedAndDone(roomId: string) {
       const previous = queryClient.getQueryData(messagesKey)
       const prevMessage = getMessagesFromCache(queryClient, messagesKey).find((m) => m.id === id)
       updateMessagesCache(queryClient, messagesKey, (msgs) =>
-        msgs.map((m) => (m.id === id ? { ...m, isRemindDone: true, taskStatus: "DONE" } : m))
+        closeReminderCards(msgs, id).map((m) => (m.id === id ? { ...m, isRemindDone: true, taskStatus: "DONE" } : m))
       )
       if (prevMessage && prevMessage.taskStatus === "PENDING" && prevMessage.type !== MessageType.CHECKLIST) {
         adjustRoomUnfinishedCount(queryClient, roomsKey, roomId, -1)

@@ -215,6 +215,11 @@ export const messageRouter = router({
       })
       if (result.count === 0) throw new TRPCError({ code: "NOT_FOUND" })
 
+      await ctx.prisma.message.updateMany({
+        where: { sourceMessageId: input.id, userId: ctx.userId },
+        data: { isRemindDone: true },
+      })
+
       const updated = await ctx.prisma.message.findUniqueOrThrow({ where: { id: input.id } })
       // Batalkan job lama (kalau ada) & jadwalkan job baru sesuai remindAt terkini.
       // Best-effort — gagal publish ke QStash gak nge-gagalin mutation ini.
@@ -233,6 +238,11 @@ export const messageRouter = router({
       })
       if (result.count === 0) throw new TRPCError({ code: "NOT_FOUND" })
 
+      await ctx.prisma.message.updateMany({
+        where: { sourceMessageId: input.id, userId: ctx.userId },
+        data: { isRemindDone: true },
+      })
+
       const updated = await ctx.prisma.message.findUniqueOrThrow({ where: { id: input.id } })
       await cancelReminderJob(ctx.prisma, updated)
 
@@ -248,6 +258,11 @@ export const messageRouter = router({
         data: { isRemindDone: true, taskStatus: "DONE" },
       })
       if (result.count === 0) throw new TRPCError({ code: "NOT_FOUND" })
+
+      await ctx.prisma.message.updateMany({
+        where: { sourceMessageId: input.id, userId: ctx.userId },
+        data: { isRemindDone: true },
+      })
 
       const updated = await ctx.prisma.message.findUniqueOrThrow({ where: { id: input.id } })
       await cancelReminderJob(ctx.prisma, updated)
