@@ -264,6 +264,7 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
 
       {undoMessageId && (
         <UndoToast
+          key={undoMessageId}
           message="Catatan telah dihapus"
           onUndo={handleUndo}
           onTimeout={() => setUndoMessageId(null)}
