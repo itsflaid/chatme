@@ -29,7 +29,7 @@ export async function sendPushToUser(prisma: PrismaClientExtended, userId: strin
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
           JSON.stringify(payload),
-          { urgency: "high", TTL: 300 }
+          { urgency: "high", TTL: 3600 }
         )
       } catch (err) {
         const statusCode = (err as { statusCode?: number }).statusCode
