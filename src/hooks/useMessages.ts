@@ -433,10 +433,12 @@ export function useEditMessage(roomId: string) {
         )
       )
 
-      const allMsgs = getMessagesFromCache(queryClient, messagesKey)
-      const latest = allMsgs.reduce((a, b) =>
-        new Date(a.createdAt) > new Date(b.createdAt) ? a : b
-      , allMsgs[0])
+      const latest = getMessagesFromCache(queryClient, messagesKey)
+        .filter((m) => !m.isBot)
+        .reduce<ChatMessage | null>(
+          (a, b) => (!a || new Date(b.createdAt) > new Date(a.createdAt) ? b : a),
+          null
+        )
 
       if (latest?.id === updated.id) {
         updateSidebarPreview(queryClient, roomsKey, roomId, {
