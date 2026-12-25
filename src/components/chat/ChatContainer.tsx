@@ -53,6 +53,13 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
     [messages, searchQuery]
   )
 
+  const searching = searchQuery.trim().length > 0
+
+  useEffect(() => {
+    if (searching && hasMore) onLoadMore()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searching, hasMore, messages.length])
+
   function handleSearch(query: string) {
     setSearchQuery(query)
     setActiveIndex(0)
