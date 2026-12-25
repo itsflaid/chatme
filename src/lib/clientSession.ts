@@ -15,11 +15,8 @@ async function removePushSubscription(unsubscribeOnServer: (endpoint: string) =>
   const registration = await navigator.serviceWorker.getRegistration()
   const subscription = await registration?.pushManager.getSubscription()
   if (!subscription) return
-  try {
-    await unsubscribeOnServer(subscription.endpoint)
-  } finally {
-    await subscription.unsubscribe()
-  }
+  await withTimeout(subscription.unsubscribe())
+  await withTimeout(unsubscribeOnServer(subscription.endpoint))
 }
 
 async function clearLocalData(client: QueryClient) {
@@ -35,6 +32,6 @@ async function clearLocalData(client: QueryClient) {
 export async function cleanupClientSession(
   unsubscribeOnServer: (endpoint: string) => Promise<unknown>
 ) {
-  await withTimeout(removePushSubscription(unsubscribeOnServer))
+  await removePushSubscription(unsubscribeOnServer).catch(() => {})
   await withTimeout(clearLocalData(queryClient))
 }
