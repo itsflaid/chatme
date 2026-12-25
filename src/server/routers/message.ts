@@ -20,23 +20,13 @@ export const messageRouter = router({
       })
       if (!room) throw new TRPCError({ code: "NOT_FOUND" })
 
-      let messages
-      try {
-        messages = await ctx.prisma.message.findMany({
-          where: { roomId: input.roomId },
-          orderBy: { createdAt: "desc" },
-          take: input.limit + 1,
-          ...(input.cursor ? { cursor: { id: input.cursor }, skip: 1 } : {}),
-          include: { checklistItems: { orderBy: { position: "asc" } } },
-        })
-      } catch {
-        messages = await ctx.prisma.message.findMany({
-          where: { roomId: input.roomId },
-          orderBy: { createdAt: "desc" },
-          take: input.limit + 1,
-          include: { checklistItems: { orderBy: { position: "asc" } } },
-        })
-      }
+      const messages = await ctx.prisma.message.findMany({
+        where: { roomId: input.roomId },
+        orderBy: { createdAt: "desc" },
+        take: input.limit + 1,
+        ...(input.cursor ? { cursor: { id: input.cursor }, skip: 1 } : {}),
+        include: { checklistItems: { orderBy: { position: "asc" } } },
+      })
 
       const hasMore = messages.length > input.limit
       if (hasMore) messages.pop()
