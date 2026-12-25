@@ -89,6 +89,7 @@ model Message {
 
   @@index([roomId, createdAt(sort: Desc)])
   @@index([remindAt])
+  @@index([userId])
   @@map("messages")
 }
 
