@@ -468,7 +468,9 @@ export function useDeleteMessage(roomId: string) {
 
   const mutation = trpc.message.delete.useMutation({
     onSuccess: (_result, { id }) => {
-      updateMessagesCache(queryClient, messagesKey, (msgs) => closeReminderCards(msgs, id))
+      updateMessagesCache(queryClient, messagesKey, (msgs) =>
+        closeReminderCards(msgs, id).filter((m) => m.id !== id)
+      )
       broadcastInvalidate(messagesKey)
       broadcastInvalidate(roomsKey)
     },
