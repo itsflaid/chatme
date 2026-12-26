@@ -20,23 +20,13 @@ export const messageRouter = router({
       })
       if (!room) throw new TRPCError({ code: "NOT_FOUND" })
 
-      let messages
-      try {
-        messages = await ctx.prisma.message.findMany({
-          where: { roomId: input.roomId },
-          orderBy: { createdAt: "desc" },
-          take: input.limit + 1,
-          ...(input.cursor ? { cursor: { id: input.cursor }, skip: 1 } : {}),
-          include: { checklistItems: { orderBy: { position: "asc" } } },
-        })
-      } catch {
-        messages = await ctx.prisma.message.findMany({
-          where: { roomId: input.roomId },
-          orderBy: { createdAt: "desc" },
-          take: input.limit + 1,
-          include: { checklistItems: { orderBy: { position: "asc" } } },
-        })
-      }
+      const messages = await ctx.prisma.message.findMany({
+        where: { roomId: input.roomId },
+        orderBy: { createdAt: "desc" },
+        take: input.limit + 1,
+        ...(input.cursor ? { cursor: { id: input.cursor }, skip: 1 } : {}),
+        include: { checklistItems: { orderBy: { position: "asc" } } },
+      })
 
       const hasMore = messages.length > input.limit
       if (hasMore) messages.pop()
@@ -215,6 +205,11 @@ export const messageRouter = router({
       })
       if (result.count === 0) throw new TRPCError({ code: "NOT_FOUND" })
 
+      await ctx.prisma.message.updateMany({
+        where: { sourceMessageId: input.id, userId: ctx.userId },
+        data: { isRemindDone: true },
+      })
+
       const updated = await ctx.prisma.message.findUniqueOrThrow({ where: { id: input.id } })
       // Batalkan job lama (kalau ada) & jadwalkan job baru sesuai remindAt terkini.
       // Best-effort — gagal publish ke QStash gak nge-gagalin mutation ini.
@@ -233,6 +228,11 @@ export const messageRouter = router({
       })
       if (result.count === 0) throw new TRPCError({ code: "NOT_FOUND" })
 
+      await ctx.prisma.message.updateMany({
+        where: { sourceMessageId: input.id, userId: ctx.userId },
+        data: { isRemindDone: true },
+      })
+
       const updated = await ctx.prisma.message.findUniqueOrThrow({ where: { id: input.id } })
       await cancelReminderJob(ctx.prisma, updated)
 
@@ -248,6 +248,11 @@ export const messageRouter = router({
         data: { isRemindDone: true, taskStatus: "DONE" },
       })
       if (result.count === 0) throw new TRPCError({ code: "NOT_FOUND" })
+
+      await ctx.prisma.message.updateMany({
+        where: { sourceMessageId: input.id, userId: ctx.userId },
+        data: { isRemindDone: true },
+      })
 
       const updated = await ctx.prisma.message.findUniqueOrThrow({ where: { id: input.id } })
       await cancelReminderJob(ctx.prisma, updated)
@@ -265,6 +270,10 @@ export const messageRouter = router({
     })
     if (!room) throw new TRPCError({ code: "NOT_FOUND" })
 
+    await ctx.prisma.message.updateMany({
+      where: { roomId: input.roomId, isBot: true, isRemindDone: false },
+      data: { isRemindDone: true },
+    })
     await ctx.prisma.message.deleteMany({
       where: { roomId: input.roomId, isBot: false },
     })
@@ -301,6 +310,10 @@ export const messageRouter = router({
       })
       if (existing) await cancelReminderJob(ctx.prisma, existing)
 
+      await ctx.prisma.message.updateMany({
+        where: { sourceMessageId: input.id, userId: ctx.userId },
+        data: { isRemindDone: true },
+      })
       await ctx.prisma.message.deleteMany({
         where: { id: input.id, userId: ctx.userId },
       })

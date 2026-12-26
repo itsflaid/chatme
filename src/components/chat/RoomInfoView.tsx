@@ -270,7 +270,10 @@ export default function RoomInfoView({ roomId }: Props) {
         <ReminderListModal
           reminders={remindersQuery.data ?? []}
           onDone={(id) => {
-            markRemindedAndDone.mutate({ id })
+            markRemindedAndDone.mutate(
+              { id },
+              { onSuccess: () => utils.message.listActiveReminders.invalidate({ roomId }) }
+            )
           }}
           onClose={closeReminders}
         />

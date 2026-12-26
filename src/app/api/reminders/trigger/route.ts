@@ -112,19 +112,19 @@ async function handler(req: Request) {
     await scheduleNag(reminder.id, reminder.reminderVersion)
   }
 
-  // Bikin bot bubble kalau belum ada. Unique constraint di sourceMessageId + skipDuplicates
-  // mencegah duplikat kalau somehow job ini kepanggil lebih dari sekali.
-  await prisma.message.createMany({
-    data: [
-      {
-        text: encryptField(reminder.text),
-        isBot: true,
-        sourceMessageId: reminder.id,
-        roomId: reminder.roomId,
-        userId: reminder.userId,
-      },
-    ],
-    skipDuplicates: true,
+  // Satu bot bubble per catatan (sourceMessageId unik). Penembakan "fire" menghidupkan lagi
+  // bubble lama setelah tunda / set ulang, "nag" cuma membuatnya kalau belum ada.
+  const botText = encryptField(reminder.text)
+  await prisma.message.upsert({
+    where: { sourceMessageId: reminder.id },
+    create: {
+      text: botText,
+      isBot: true,
+      sourceMessageId: reminder.id,
+      roomId: reminder.roomId,
+      userId: reminder.userId,
+    },
+    update: body.kind === "fire" ? { text: botText, isRemindDone: false, createdAt: now } : {},
   })
 
   await sendPushToUser(prisma, reminder.userId, {

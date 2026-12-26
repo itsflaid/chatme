@@ -16,6 +16,7 @@ import {
   type OutboxItem,
 } from "@/lib/outbox"
 import { classifySendError } from "@/lib/sendErrorClassifier"
+import { nextCursor, redistributePages } from "@/lib/messagePages"
 import type { ChatMessage } from "@/types/chat"
 import type { RoomData } from "./useRooms"
 
@@ -50,8 +51,7 @@ export function useMessagesQuery(roomId: string) {
   return trpc.message.list.useInfiniteQuery(
     { roomId, limit: MESSAGES_LIMIT },
     {
-      getNextPageParam: (lastPage) =>
-        lastPage.hasMore ? lastPage.messages[0]?.id : undefined,
+      getNextPageParam: (_lastPage, allPages) => nextCursor(allPages),
       select: (data) => {
         const all = data.pages.flatMap((p) => p.messages)
         const unique = new Map(all.map((m) => [m.id, m]))
@@ -66,7 +66,7 @@ export function useMessagesQuery(roomId: string) {
 // ── Room info queries ───────────────────────────────────────────────────
 
 export function useRoomPinnedMessages(roomId: string, enabled: boolean) {
-  return trpc.message.listPinned.useQuery({ roomId }, { enabled })
+  return trpc.message.listPinned.useQuery({ roomId }, { enabled, staleTime: 0 })
 }
 
 export function useRoomActiveReminders(roomId: string, enabled: boolean) {
@@ -114,14 +114,7 @@ export function updateMessagesCacheFlatten(
       return { pageParams: [undefined], pages: [{ messages: seeded, hasMore: false }] }
     }
     const all = old.pages.flatMap((p) => p.messages)
-    const updated = updater(all)
-    const pageSize = old.pages[old.pages.length - 1]?.messages.length || MESSAGES_LIMIT
-    const pages: { messages: ChatMessage[]; hasMore: boolean }[] = []
-    for (let i = 0; i < updated.length; i += pageSize) {
-      pages.push({ messages: updated.slice(i, i + pageSize), hasMore: true })
-    }
-    if (pages.length > 0) pages[pages.length - 1].hasMore = old.pages[old.pages.length - 1]?.hasMore ?? false
-    return { ...old, pages }
+    return { ...old, pages: redistributePages(old.pages, updater(all)) }
   })
 }
 
@@ -169,6 +162,12 @@ function adjustRoomUnfinishedCount(
         : r
     )
   })
+}
+
+function closeReminderCards(messages: ChatMessage[], sourceId: string) {
+  return messages.map((m) =>
+    m.sourceMessageId === sourceId && !m.isRemindDone ? { ...m, isRemindDone: true } : m
+  )
 }
 
 function getMessagesFromCache(
@@ -434,10 +433,12 @@ export function useEditMessage(roomId: string) {
         )
       )
 
-      const allMsgs = getMessagesFromCache(queryClient, messagesKey)
-      const latest = allMsgs.reduce((a, b) =>
-        new Date(a.createdAt) > new Date(b.createdAt) ? a : b
-      , allMsgs[0])
+      const latest = getMessagesFromCache(queryClient, messagesKey)
+        .filter((m) => !m.isBot)
+        .reduce<ChatMessage | null>(
+          (a, b) => (!a || new Date(b.createdAt) > new Date(a.createdAt) ? b : a),
+          null
+        )
 
       if (latest?.id === updated.id) {
         updateSidebarPreview(queryClient, roomsKey, roomId, {
@@ -466,7 +467,10 @@ export function useDeleteMessage(roomId: string) {
   const roomsKey = getRoomsKey()
 
   const mutation = trpc.message.delete.useMutation({
-    onSuccess: () => {
+    onSuccess: (_result, { id }) => {
+      updateMessagesCache(queryClient, messagesKey, (msgs) =>
+        closeReminderCards(msgs, id).filter((m) => m.id !== id)
+      )
       broadcastInvalidate(messagesKey)
       broadcastInvalidate(roomsKey)
     },
@@ -602,7 +606,7 @@ export function useSetReminder(roomId: string) {
       await queryClient.cancelQueries({ queryKey: messagesKey })
       const previous = queryClient.getQueryData(messagesKey)
       updateMessagesCache(queryClient, messagesKey, (msgs) =>
-        msgs.map((m) =>
+        closeReminderCards(msgs, id).map((m) =>
           m.id === id ? { ...m, remindAt: remindAt ? new Date(remindAt) : null, isRemindDone: false } : m
         )
       )
@@ -628,7 +632,7 @@ export function useMarkReminded(roomId: string) {
       await queryClient.cancelQueries({ queryKey: messagesKey })
       const previous = queryClient.getQueryData(messagesKey)
       updateMessagesCache(queryClient, messagesKey, (msgs) =>
-        msgs.map((m) => (m.id === id ? { ...m, isRemindDone: true } : m))
+        closeReminderCards(msgs, id).map((m) => (m.id === id ? { ...m, isRemindDone: true } : m))
       )
       return { previous }
     },
@@ -654,7 +658,7 @@ export function useMarkRemindedAndDone(roomId: string) {
       const previous = queryClient.getQueryData(messagesKey)
       const prevMessage = getMessagesFromCache(queryClient, messagesKey).find((m) => m.id === id)
       updateMessagesCache(queryClient, messagesKey, (msgs) =>
-        msgs.map((m) => (m.id === id ? { ...m, isRemindDone: true, taskStatus: "DONE" } : m))
+        closeReminderCards(msgs, id).map((m) => (m.id === id ? { ...m, isRemindDone: true, taskStatus: "DONE" } : m))
       )
       if (prevMessage && prevMessage.taskStatus === "PENDING" && prevMessage.type !== MessageType.CHECKLIST) {
         adjustRoomUnfinishedCount(queryClient, roomsKey, roomId, -1)

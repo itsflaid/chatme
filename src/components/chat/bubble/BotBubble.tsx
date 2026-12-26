@@ -28,7 +28,7 @@ const BotBubble = memo(function BotBubble({
   const [cardStatus, setCardStatus] = useState<"idle" | "done" | "snoozed">("idle")
 
   // Derive state langsung dari prop (paling clean & menghindari warning)
-  const showCard = !message.isRemindDone
+  const showCard = !message.isRemindDone && Boolean(message.sourceMessageId)
 
   const time = new Date(message.createdAt).toLocaleTimeString("id-ID", {
     hour: "2-digit",
@@ -45,18 +45,25 @@ const BotBubble = memo(function BotBubble({
     const el = document.getElementById(cardId)
     if (!el) return
 
+    let removeTimeout: ReturnType<typeof setTimeout>
+    let interval: ReturnType<typeof setInterval>
+
     const shake = () => {
       el.classList.add("animate-shake")
-      setTimeout(() => el.classList.remove("animate-shake"), 600)
+      removeTimeout = setTimeout(() => el.classList.remove("animate-shake"), 600)
     }
 
     const jitter = Math.random() * 1000
-    const timeoutId = setTimeout(() => {
+    const startTimeout = setTimeout(() => {
       shake()
-      const interval = setInterval(shake, 5000)
-      return () => clearInterval(interval)
+      interval = setInterval(shake, 5000)
     }, jitter)
-    return () => clearTimeout(timeoutId)
+
+    return () => {
+      clearTimeout(startTimeout)
+      clearTimeout(removeTimeout)
+      clearInterval(interval)
+    }
   }, [cardId, showCard])
 
   function handleDone() {
@@ -161,4 +168,4 @@ const BotBubble = memo(function BotBubble({
   )
 })
 
-export default BotBubble
+export default BotBubble

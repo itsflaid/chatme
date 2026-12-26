@@ -28,6 +28,13 @@ const serwist = new Serwist({
   },
 })
 
+function refreshOpenTabs() {
+  const channel = new BroadcastChannel("chatme-sync")
+  channel.postMessage({ type: "invalidate", queryKey: [["message"]] })
+  channel.postMessage({ type: "invalidate", queryKey: [["room"]] })
+  channel.close()
+}
+
 self.addEventListener("push", (event) => {
   const data = event.data?.json() ?? {}
   const options = {
@@ -46,7 +53,9 @@ self.addEventListener("push", (event) => {
     ],
   }
   event.waitUntil(
-    self.registration.showNotification(data.title ?? "Chatme", options)
+    self.registration
+      .showNotification(data.title ?? "Chatme", options)
+      .then(() => refreshOpenTabs())
   )
 })
 
@@ -60,14 +69,17 @@ self.addEventListener("notificationclick", (event) => {
     const endpoint = action === "snooze" ? "snooze" : "done"
     event.waitUntil(
       fetch(`/api/reminders/${reminderId}/${endpoint}`, { method: "POST" })
-        .then(() => {
-          // Biar tab yang lagi kebuka ikut ke-refresh, pakai channel sync yang sudah ada.
-          new BroadcastChannel("chatme-sync").postMessage({
-            type: "invalidate",
-            queryKey: [["message"]],
-          })
+        .then((response) => {
+          if (!response.ok) throw new Error(String(response.status))
+          refreshOpenTabs()
         })
-        .catch(() => {})
+        .catch(() =>
+          self.registration.showNotification("Chatme", {
+            body: "Aksi pengingat gagal. Buka aplikasi untuk mencoba lagi.",
+            icon: "/icon-192.png",
+            data: { url: "/" },
+          })
+        )
     )
     return
   }

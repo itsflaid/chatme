@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { signOut } from "next-auth/react"
 import { FiLogOut, FiUser } from "react-icons/fi"
 import SidebarToggleButton from "@/components/layouts/SidebarToggleButton"
+import { useLogout } from "@/hooks/useLogout"
 
 type Props = {
   userName: string | null | undefined
@@ -17,6 +17,7 @@ export default function Topbar({ userName, userImage, userEmail }: Props) {
   const initial = userName?.charAt(0).toUpperCase() ?? "?"
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const { logout, loggingOut } = useLogout()
 
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
@@ -98,7 +99,8 @@ export default function Topbar({ userName, userImage, userEmail }: Props) {
 
             <button
               type="button"
-              onClick={() => signOut({ callbackUrl: "/login" })}
+              onClick={logout}
+              disabled={loggingOut}
               className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-[var(--coral)] transition hover:bg-[var(--surface3)]"
             >
               <FiLogOut size={16} />

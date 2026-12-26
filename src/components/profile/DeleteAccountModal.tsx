@@ -5,6 +5,7 @@ import { FiAlertTriangle, FiX } from "react-icons/fi"
 import { signOut } from "next-auth/react"
 import { Dialog } from "@/components/ui/Dialog"
 import { trpc } from "@/lib/trpc"
+import { cleanupClientSession } from "@/lib/clientSession"
 
 export default function DeleteAccountModal({ onClose }: { onClose: () => void }) {
   const [confirmText, setConfirmText] = useState("")
@@ -18,6 +19,7 @@ export default function DeleteAccountModal({ onClose }: { onClose: () => void })
     setLoading(true)
     try {
       await deleteAccount.mutateAsync()
+      await cleanupClientSession(async () => {})
       await signOut({ callbackUrl: "/login" })
     } catch {
       setLoading(false)

@@ -55,7 +55,7 @@ export default function EditMessageModal({ initialText, onSave, onClose }: Props
         }}
         rows={5}
         autoFocus
-        maxLength={2000}
+        maxLength={10000}
         className="neo-input w-full resize-none rounded-xl bg-[var(--surface2)] px-4 py-3 text-sm outline-none"
       />
 

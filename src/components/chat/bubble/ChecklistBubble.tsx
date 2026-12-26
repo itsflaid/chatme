@@ -177,6 +177,7 @@ const ChecklistBubble = memo(function ChecklistBubble({
             <input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
+              maxLength={200}
               className="neo-input mb-4 w-full rounded-xl bg-[var(--surface2)] px-4 py-3 text-sm outline-none"
             />
 
@@ -190,6 +191,7 @@ const ChecklistBubble = memo(function ChecklistBubble({
                         ? { ...draft, text: event.target.value }
                         : draft
                     ))}
+                    maxLength={500}
                     className="neo-input min-w-0 flex-1 rounded-lg bg-[var(--surface2)] px-3 py-2.5 text-sm outline-none"
                   />
                   <button

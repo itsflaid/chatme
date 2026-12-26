@@ -4,17 +4,17 @@ import {
   FiArrowLeft,
   FiCalendar,
   FiMail,
-  FiLogOut,
   FiGrid,
   FiMessageSquare,
   FiBell,
   FiMessageCircle,
 } from "react-icons/fi"
-import { auth, signOut } from "@/auth"
+import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import ProfileHeader from "@/components/profile/ProfileHeader"
 import EnablePushButton from "@/components/profile/EnablePushButton"
 import DangerZone from "@/components/profile/DangerZone"
+import LogoutButton from "@/components/profile/LogoutButton"
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -143,20 +143,7 @@ export default async function ProfilePage() {
 
           <section>
             <SectionLabel>Sesi</SectionLabel>
-            <form
-              action={async () => {
-                "use server"
-                await signOut()
-              }}
-            >
-              <button
-                type="submit"
-                className="neo-button flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--coral)] px-4 py-3 text-sm font-bold text-white"
-              >
-                <FiLogOut size={16} />
-                Logout
-              </button>
-            </form>
+            <LogoutButton />
           </section>
 
           <section>
