@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import { FiEdit2, FiX } from "react-icons/fi"
 import { BottomSheet } from "@/components/ui/BottomSheet"
 
@@ -14,6 +14,14 @@ export default function EditMessageModal({ initialText, onSave, onClose }: Props
   const [text, setText] = useState(initialText)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // autoFocus bawaan browser menaruh cursor di awal teks
+  const focusAtEnd = useCallback((el: HTMLTextAreaElement | null) => {
+    if (!el) return
+    el.focus()
+    el.setSelectionRange(el.value.length, el.value.length)
+    el.scrollTop = el.scrollHeight
+  }, [])
 
   async function handleSave() {
     const trimmed = text.trim()
@@ -48,13 +56,13 @@ export default function EditMessageModal({ initialText, onSave, onClose }: Props
       </div>
 
       <textarea
+        ref={focusAtEnd}
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
           if ((event.ctrlKey || event.metaKey) && event.key === "Enter") handleSave()
         }}
         rows={5}
-        autoFocus
         maxLength={10000}
         className="neo-input w-full resize-none rounded-xl bg-[var(--surface2)] px-4 py-3 text-sm outline-none"
       />
