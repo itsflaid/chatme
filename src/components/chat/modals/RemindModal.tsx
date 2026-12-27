@@ -41,7 +41,7 @@ export default function RemindModal({ messageId, messageText, onClose, onSave }:
   const [error, setError] = useState<string | null>(null)
 
   async function handleSave(remindAt: Date) {
-    if (remindAt.getTime() <= Date.now()) {
+    if (remindAt <= new Date()) {
       setError("Waktunya sudah lewat, pilih waktu lain.")
       return
     }
