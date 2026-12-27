@@ -1,10 +1,18 @@
 "use client"
 
-import { QueryClient } from "@tanstack/react-query"
+import { MutationCache, QueryClient } from "@tanstack/react-query"
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister"
 import { get, set, del } from "idb-keyval"
+import { showErrorToast } from "./toast"
+import { mutationErrorMessage } from "./mutationError"
 
 export const queryClient = new QueryClient({
+  mutationCache: new MutationCache({
+    onError: (error, variables, _context, mutation) => {
+      const message = mutationErrorMessage(mutation.options.mutationKey, variables, error)
+      if (message) showErrorToast(message)
+    },
+  }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,

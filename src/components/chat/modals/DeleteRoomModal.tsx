@@ -20,8 +20,13 @@ export default function DeleteRoomModal({ roomId, roomName, onClose }: Props) {
 
   async function handleDelete() {
     setLoading(true)
-    await deleteRoom.mutateAsync({ id: roomId })
-    setLoading(false)
+    try {
+      await deleteRoom.mutateAsync({ id: roomId })
+    } catch {
+      return
+    } finally {
+      setLoading(false)
+    }
     onClose()
     router.push("/")
   }

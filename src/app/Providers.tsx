@@ -7,6 +7,7 @@ import { queryClient, idbPersister } from "@/lib/queryClient"
 import { trpc } from "@/lib/trpc"
 import { initBroadcastListener } from "@/lib/broadcastSync"
 import OutboxProcessor from "@/components/system/OutboxProcessor"
+import ErrorToaster from "@/components/system/ErrorToaster"
 import superjson from 'superjson';
 
 
@@ -54,6 +55,7 @@ const [trpcClient] = useState(() =>
           }}
         >
           <OutboxProcessor />
+          <ErrorToaster />
           {children}
         </PersistQueryClientProvider>
     </trpc.Provider>

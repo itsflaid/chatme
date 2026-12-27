@@ -474,6 +474,11 @@ export function useDeleteMessage(roomId: string) {
       broadcastInvalidate(messagesKey)
       broadcastInvalidate(roomsKey)
     },
+    onError: () => {
+      // catatan sudah terlanjur hilang dari layar, ambil ulang dari server
+      queryClient.invalidateQueries({ queryKey: messagesKey })
+      queryClient.invalidateQueries({ queryKey: roomsKey })
+    },
   })
 
   const removeFromView = useCallback((messageId: string): ChatMessage | null => {

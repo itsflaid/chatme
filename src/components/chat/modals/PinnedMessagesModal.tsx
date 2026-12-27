@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { getRoomsKey } from "@/hooks/useMessages"
 import { trpc } from "@/lib/trpc"
 import { BottomSheet } from "@/components/ui/BottomSheet"
+import { showErrorToast } from "@/lib/toast"
 
 type Props = {
   messages: Message[]
@@ -20,13 +21,21 @@ export default function PinnedMessagesModal({ messages, onClose }: Props) {
   const roomsKey = getRoomsKey()
 
   async function handleUnpin(messageId: string) {
-    await utils.client.message.togglePin.mutate({ id: messageId, isPinned: false })
+    try {
+      await utils.client.message.togglePin.mutate({ id: messageId, isPinned: false })
+    } catch {
+      showErrorToast("Gagal melepas pin. Coba lagi.")
+    }
     refreshAfterChange()
   }
 
   async function handleDone(messageId: string) {
-    await utils.client.message.toggleDone.mutate({ id: messageId, status: "DONE" })
-    await utils.client.message.togglePin.mutate({ id: messageId, isPinned: false })
+    try {
+      await utils.client.message.toggleDone.mutate({ id: messageId, status: "DONE" })
+      await utils.client.message.togglePin.mutate({ id: messageId, isPinned: false })
+    } catch {
+      showErrorToast("Gagal menandai selesai. Coba lagi.")
+    }
     refreshAfterChange()
   }
 
