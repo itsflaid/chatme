@@ -17,6 +17,8 @@ import EditRoomModal from "./modals/EditRoomModal"
 import DeleteRoomModal from "./modals/DeleteRoomModal"
 import PinnedMessagesModal from "./modals/PinnedMessagesModal"
 import ReminderListModal from "./modals/ReminderListModal"
+import { setPendingJump } from "@/lib/pendingJump"
+import { skipModalBack } from "@/lib/modalHistory"
 
 type Props = { roomId: string }
 
@@ -49,6 +51,14 @@ export default function RoomInfoView({ roomId }: Props) {
     setShowReminders(false)
     utils.message.listActiveReminders.invalidate({ roomId })
     refreshStats()
+  }
+
+  function jumpTo(messageId: string) {
+    setPendingJump(roomId, messageId)
+    skipModalBack()
+    setShowPinned(false)
+    setShowReminders(false)
+    router.replace(`/room/${roomId}`)
   }
 
   if (isLoading || !info) {
@@ -263,7 +273,7 @@ export default function RoomInfoView({ roomId }: Props) {
       )}
 
       {showPinned && (
-        <PinnedMessagesModal messages={pinnedQuery.data ?? []} onClose={closePinned} />
+        <PinnedMessagesModal messages={pinnedQuery.data ?? []} onClose={closePinned} onJump={jumpTo} />
       )}
 
       {showReminders && (
@@ -276,6 +286,7 @@ export default function RoomInfoView({ roomId }: Props) {
             )
           }}
           onClose={closeReminders}
+          onJump={jumpTo}
         />
       )}
     </div>

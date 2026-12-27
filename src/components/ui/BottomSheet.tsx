@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { motion, useDragControls, type PanInfo } from "framer-motion"
 import { ModalPortal } from "./ModalPortal"
+import { useCloseOnBack } from "@/lib/modalHistory"
 
 type Props = {
   onClose: () => void
@@ -25,6 +26,7 @@ export function BottomSheet({ onClose, children, className }: Props) {
   const [openedAt] = useState(() => Date.now())
   const [closing, setClosing] = useState(false)
   const dragControls = useDragControls()
+  useCloseOnBack(onClose)
 
   function handleBackdropClick(e: React.MouseEvent) {
     if (Date.now() - openedAt < GHOST_CLICK_GUARD_MS) return

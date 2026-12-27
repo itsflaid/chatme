@@ -26,8 +26,13 @@ export default function AddRoomButton() {
   async function handleCreate() {
     if (!name.trim()) return
     setLoading(true)
-    await createRoom.mutateAsync({ name: name.trim(), icon, description: description.trim() || undefined })
-    setLoading(false)
+    try {
+      await createRoom.mutateAsync({ name: name.trim(), icon, description: description.trim() || undefined })
+    } catch {
+      return
+    } finally {
+      setLoading(false)
+    }
     handleClose()
   }
 

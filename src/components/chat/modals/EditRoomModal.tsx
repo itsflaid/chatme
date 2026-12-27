@@ -28,8 +28,13 @@ export default function EditRoomModal({
   async function handleSave() {
     if (!name.trim()) return
     setLoading(true)
-    await updateRoom.mutateAsync({ id: roomId, name: name.trim(), icon, description: description.trim() || null })
-    setLoading(false)
+    try {
+      await updateRoom.mutateAsync({ id: roomId, name: name.trim(), icon, description: description.trim() || null })
+    } catch {
+      return
+    } finally {
+      setLoading(false)
+    }
     onClose()
   }
 

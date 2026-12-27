@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { FiAlertTriangle, FiX } from "react-icons/fi"
 import { Dialog } from "@/components/ui/Dialog"
 import { useDeleteRoom } from "@/hooks/useRooms"
+import { skipModalBack } from "@/lib/modalHistory"
 
 type Props = {
   roomId: string
@@ -20,10 +21,16 @@ export default function DeleteRoomModal({ roomId, roomName, onClose }: Props) {
 
   async function handleDelete() {
     setLoading(true)
-    await deleteRoom.mutateAsync({ id: roomId })
-    setLoading(false)
+    try {
+      await deleteRoom.mutateAsync({ id: roomId })
+    } catch {
+      return
+    } finally {
+      setLoading(false)
+    }
+    skipModalBack()
     onClose()
-    router.push("/")
+    router.replace("/")
   }
 
   return (

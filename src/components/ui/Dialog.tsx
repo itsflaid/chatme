@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { motion } from "framer-motion"
 import { ModalPortal } from "./ModalPortal"
+import { useCloseOnBack } from "@/lib/modalHistory"
 
 type Props = {
   onClose: () => void
@@ -20,6 +21,9 @@ const GHOST_CLICK_GUARD_MS = 350
  */
 export function Dialog({ onClose, children, className, closeOnBackdrop = true }: Props) {
   const [openedAt] = useState(() => Date.now())
+  useCloseOnBack(() => {
+    if (closeOnBackdrop) onClose()
+  })
 
   function handleBackdropClick(e: React.MouseEvent) {
     if (!closeOnBackdrop) return

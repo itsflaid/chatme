@@ -1,10 +1,11 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect, useLayoutEffect } from "react"
 import { FiPlus, FiSend } from "react-icons/fi"
 import { MessageType } from "@/lib/messageType"
 import ChecklistComposer from "./modals/ChecklistComposer"
 import { useSendMessage } from "@/hooks/useMessages"
+import { readDraft, saveDraft } from "@/lib/draft"
 
 type Props = {
   roomId: string
@@ -13,7 +14,7 @@ type Props = {
 export default function ChatInput({
   roomId,
 }: Props) {
-  const [text, setText] = useState("")
+  const [text, setText] = useState(() => (typeof window === "undefined" ? "" : readDraft(roomId)))
   const [showChecklist, setShowChecklist] = useState(false)
   const [checklistLoading, setChecklistLoading] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -25,6 +26,9 @@ export default function ChatInput({
     el.style.height = "auto"
     el.style.height = Math.min(el.scrollHeight, 100) + "px"
   }
+
+  useEffect(() => saveDraft(roomId, text), [roomId, text])
+  useLayoutEffect(autoResize, [])
 
   async function handleSend() {
     if (!text.trim()) return
@@ -74,7 +78,10 @@ export default function ChatInput({
   function handleKey(e: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && (e.nativeEvent as KeyboardEvent).isComposing) return
 
-    if (e.key === "Enter" && e.shiftKey) {
+    // keyboard HP gak punya Shift+Enter, jadi Enter = baris baru dan kirim lewat tombol
+    const touch = window.matchMedia("(pointer: coarse)").matches
+
+    if (e.key === "Enter" && (e.shiftKey || touch)) {
       const el = textareaRef.current
       if (!el) return
       const continuation = getListContinuation(el.value, el.selectionStart)
@@ -84,24 +91,14 @@ export default function ChatInput({
       const cursorPos = el.selectionStart
       const currentLineStart = el.value.slice(0, cursorPos).lastIndexOf("\n") + 1
 
+      // DOM diubah langsung supaya cursor pindah sebelum ketikan berikutnya masuk
       if (continuation === "") {
-        const newValue = el.value.slice(0, currentLineStart) + el.value.slice(cursorPos)
-        setText(newValue)
-        requestAnimationFrame(() => {
-          el.selectionStart = el.selectionEnd = currentLineStart
-          autoResize()
-        })
-        return
+        el.setRangeText("", currentLineStart, cursorPos, "end")
+      } else {
+        el.setRangeText("\n" + continuation, cursorPos, el.selectionEnd, "end")
       }
-
-      const insertion = "\n" + continuation
-      const newValue = el.value.slice(0, cursorPos) + insertion + el.value.slice(cursorPos)
-      setText(newValue)
-      requestAnimationFrame(() => {
-        const newCursorPos = cursorPos + insertion.length
-        el.selectionStart = el.selectionEnd = newCursorPos
-        autoResize()
-      })
+      setText(el.value)
+      autoResize()
       return
     }
 
@@ -132,6 +129,8 @@ export default function ChatInput({
         onKeyDown={handleKey}
       />
       <button
+        onPointerDown={(e) => e.preventDefault()}
+        onMouseDown={(e) => e.preventDefault()}
         onClick={handleSend}
         disabled={!text.trim()}
         className="neo-button w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-opacity bg-[var(--accent)] text-[var(--accent-ink)]"

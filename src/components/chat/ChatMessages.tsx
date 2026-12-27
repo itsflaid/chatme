@@ -296,6 +296,7 @@ export default function ChatMessages({
                   <div
                     key={message.tempId ?? message.id}
                     ref={isActiveMatch ? activeRef : null}
+                    data-message-id={message.id}
                     className="rounded-2xl transition-opacity duration-300"
                     style={{
                       outline: isActiveMatch

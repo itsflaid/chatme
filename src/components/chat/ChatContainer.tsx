@@ -12,6 +12,7 @@ import { MessageActionsProvider, useMessageActions } from "@/hooks/useMessageAct
 import { useMarkRemindedAndDone, useClearMessages, useClearBotMessages } from "@/hooks/useMessages"
 import { MessageType } from "@/lib/messageType"
 import type { ChatMessage } from "@/types/chat"
+import { peekPendingJump, clearPendingJump } from "@/lib/pendingJump"
 
 type Props = {
   room: { id: string; name: string; icon: string; description: string | null }
@@ -37,6 +38,8 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
   const [selectionMode, setSelectionMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [jumpId, setJumpId] = useState(() => peekPendingJump(roomId))
   const pendingDeleteRef = useRef<ChatMessage | null>(null)
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -59,6 +62,30 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
     if (searching && hasMore) onLoadMore()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searching, hasMore, messages.length])
+
+  // catatan lama bisa belum termuat, jadi terus ambil halaman sebelumnya sampai ketemu
+  useEffect(() => {
+    if (!jumpId || loading) return
+    // layout merender chat dua kali (desktop & HP), jadi cari di dalam milik sendiri
+    const target = rootRef.current?.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(jumpId)}"]`)
+
+    if (!target) {
+      if (hasMore) onLoadMore()
+      return
+    }
+
+    // jalan setelah auto-scroll ke bawah saat room baru dibuka
+    const timer = setTimeout(() => {
+      target.scrollIntoView({ behavior: "smooth", block: "center" })
+      target.animate(
+        [{ outline: "3px solid var(--text)" }, { outline: "3px solid var(--text)", offset: 0.7 }, { outline: "3px solid transparent" }],
+        { duration: 1600 }
+      )
+      clearPendingJump()
+      setJumpId(null)
+    }, 250)
+    return () => clearTimeout(timer)
+  }, [jumpId, loading, hasMore, messages, onLoadMore])
 
   const activeIndex = Math.max(0, matchedMessages.length - 1 - matchOffset)
 
@@ -186,7 +213,7 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
   }, [])
 
   return (
-    <div className="flex flex-col flex-1 min-h-0">
+    <div ref={rootRef} className="flex flex-col flex-1 min-h-0">
       <ChatHeader
         roomId={roomId}
         name={room.name}
@@ -196,6 +223,7 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
         reminders={reminders}
         messages={messages}
         onReminderDone={handleReminderDone}
+        onJump={setJumpId}
         onClear={handleClear}
         onClearBots={handleClearBots}
         searchQuery={searchQuery}
@@ -268,6 +296,7 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
       />
 
       <ChatInput
+        key={roomId}
         roomId={roomId}
       />
 
@@ -276,7 +305,6 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
           key={undoMessageId}
           message="Catatan telah dihapus"
           onUndo={handleUndo}
-          onTimeout={() => setUndoMessageId(null)}
         />
       )}
 
