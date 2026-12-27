@@ -3,7 +3,6 @@
 import { useState, useRef, useCallback, memo } from "react"
 import ContextMenu from "@/components/chat/modals/ContextMenu"
 import RemindModal from "@/components/chat/modals/RemindModal"
-import DeleteMessageModal from "@/components/chat/modals/DeleteMessageModal"
 import EditMessageModal from "@/components/chat/modals/EditMessageModal"
 import MessageBubble from "./MessageBubble"
 import ChecklistBubble from "./ChecklistBubble"
@@ -38,7 +37,6 @@ const BubbleWrapper = memo(function BubbleWrapper({
 }: Props) {
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null)
   const [showRemind, setShowRemind] = useState(false)
-  const [showDelete, setShowDelete] = useState(false)
   const [showEdit, setShowEdit] = useState(false)
   const touchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const touchStartPos = useRef<{ x: number; y: number } | null>(null)
@@ -116,7 +114,7 @@ const BubbleWrapper = memo(function BubbleWrapper({
     togglePin.mutate({ id: message.id, isPinned: !message.isPinned })
   }, [message.id, message.isPinned, togglePin])
 
-  const handleDelete = useCallback(async () => {
+  const handleDelete = useCallback(() => {
     onDeleteMessage?.(message)
   }, [message, onDeleteMessage])
 
@@ -175,7 +173,7 @@ const BubbleWrapper = memo(function BubbleWrapper({
           onRemind={() => { setMenuPos(null); setShowRemind(true) }}
           onMarkReminded={handleMarkReminded}
           onTogglePin={handleTogglePin}
-          onDelete={() => { setMenuPos(null); setShowDelete(true) }}
+          onDelete={() => { setMenuPos(null); handleDelete() }}
           onSelect={() => onEnterSelection?.(message.id)}
           pendingOutbox={outboxItem}
           onCancelSend={() => { setMenuPos(null); cancelOutboxMessage(message.id, roomId) }}
@@ -198,14 +196,6 @@ const BubbleWrapper = memo(function BubbleWrapper({
           initialText={message.text}
           onSave={handleEdit}
           onClose={() => setShowEdit(false)}
-        />
-      )}
-
-      {showDelete && (
-        <DeleteMessageModal
-          label={message.type === MessageType.CHECKLIST ? "checklist" : "catatan"}
-          onConfirm={handleDelete}
-          onClose={() => setShowDelete(false)}
         />
       )}
     </>
