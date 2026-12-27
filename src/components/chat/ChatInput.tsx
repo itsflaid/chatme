@@ -74,7 +74,10 @@ export default function ChatInput({
   function handleKey(e: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && (e.nativeEvent as KeyboardEvent).isComposing) return
 
-    if (e.key === "Enter" && e.shiftKey) {
+    // keyboard HP gak punya Shift+Enter, jadi Enter = baris baru dan kirim lewat tombol
+    const touch = window.matchMedia("(pointer: coarse)").matches
+
+    if (e.key === "Enter" && (e.shiftKey || touch)) {
       const el = textareaRef.current
       if (!el) return
       const continuation = getListContinuation(el.value, el.selectionStart)
@@ -132,6 +135,8 @@ export default function ChatInput({
         onKeyDown={handleKey}
       />
       <button
+        onPointerDown={(e) => e.preventDefault()}
+        onMouseDown={(e) => e.preventDefault()}
         onClick={handleSend}
         disabled={!text.trim()}
         className="neo-button w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-opacity bg-[var(--accent)] text-[var(--accent-ink)]"
