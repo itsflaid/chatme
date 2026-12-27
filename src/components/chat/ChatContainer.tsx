@@ -38,6 +38,7 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
   const [selectionMode, setSelectionMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
   const [jumpId, setJumpId] = useState(() => peekPendingJump(roomId))
   const pendingDeleteRef = useRef<ChatMessage | null>(null)
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -65,7 +66,8 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
   // catatan lama bisa belum termuat, jadi terus ambil halaman sebelumnya sampai ketemu
   useEffect(() => {
     if (!jumpId || loading) return
-    const target = document.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(jumpId)}"]`)
+    // layout merender chat dua kali (desktop & HP), jadi cari di dalam milik sendiri
+    const target = rootRef.current?.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(jumpId)}"]`)
 
     if (!target) {
       if (hasMore) onLoadMore()
@@ -211,7 +213,7 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
   }, [])
 
   return (
-    <div className="flex flex-col flex-1 min-h-0">
+    <div ref={rootRef} className="flex flex-col flex-1 min-h-0">
       <ChatHeader
         roomId={roomId}
         name={room.name}
