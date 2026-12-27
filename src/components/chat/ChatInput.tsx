@@ -91,24 +91,14 @@ export default function ChatInput({
       const cursorPos = el.selectionStart
       const currentLineStart = el.value.slice(0, cursorPos).lastIndexOf("\n") + 1
 
+      // DOM diubah langsung supaya cursor pindah sebelum ketikan berikutnya masuk
       if (continuation === "") {
-        const newValue = el.value.slice(0, currentLineStart) + el.value.slice(cursorPos)
-        setText(newValue)
-        requestAnimationFrame(() => {
-          el.selectionStart = el.selectionEnd = currentLineStart
-          autoResize()
-        })
-        return
+        el.setRangeText("", currentLineStart, cursorPos, "end")
+      } else {
+        el.setRangeText("\n" + continuation, cursorPos, el.selectionEnd, "end")
       }
-
-      const insertion = "\n" + continuation
-      const newValue = el.value.slice(0, cursorPos) + insertion + el.value.slice(cursorPos)
-      setText(newValue)
-      requestAnimationFrame(() => {
-        const newCursorPos = cursorPos + insertion.length
-        el.selectionStart = el.selectionEnd = newCursorPos
-        autoResize()
-      })
+      setText(el.value)
+      autoResize()
       return
     }
 
