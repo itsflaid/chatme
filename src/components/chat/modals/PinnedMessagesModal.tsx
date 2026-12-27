@@ -11,9 +11,10 @@ import { showErrorToast } from "@/lib/toast"
 type Props = {
   messages: Message[]
   onClose: () => void
+  onJump: (messageId: string) => void
 }
 
-export default function PinnedMessagesModal({ messages, onClose }: Props) {
+export default function PinnedMessagesModal({ messages, onClose, onJump }: Props) {
   const queryClient = useQueryClient()
   const pinned = messages.filter(m => m.isPinned && !m.isBot)
 
@@ -70,14 +71,14 @@ export default function PinnedMessagesModal({ messages, onClose }: Props) {
               className="neo-card flex items-start gap-3 rounded-xl p-3"
               style={{ background: "var(--surface2)", borderColor: "var(--border2)" }}
             >
-              <div className="flex-1 min-w-0">
+              <button type="button" onClick={() => onJump(msg.id)} className="flex-1 min-w-0 text-left">
                 <p className="text-sm text-[var(--text)] leading-relaxed">{msg.text}</p>
                 <p className="text-[11px] mt-1 text-[var(--text3)]">
                   {new Date(msg.createdAt).toLocaleDateString("id-ID", {
                     day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
                   })}
                 </p>
-              </div>
+              </button>
 
               <div className="flex flex-col gap-1.5 flex-shrink-0">
                 <button

@@ -25,6 +25,7 @@ type Props = {
   reminders: Message[]
   messages: Message[]
   onReminderDone: (messageId: string) => void
+  onJump: (messageId: string) => void
   onClear: () => Promise<void>
   onClearBots: () => Promise<void>
 
@@ -48,6 +49,7 @@ export default function ChatHeader({
   reminders,
   messages,
   onReminderDone,
+  onJump,
   onClear,
   onClearBots,
   searchQuery,
@@ -285,6 +287,10 @@ export default function ChatHeader({
         <ReminderListModal
           reminders={reminders}
           onDone={onReminderDone}
+          onJump={(id) => {
+            setShowReminders(false)
+            onJump(id)
+          }}
           onClose={() => setShowReminders(false)}
         />
       )}
@@ -331,6 +337,10 @@ export default function ChatHeader({
         <PinnedMessagesModal
           messages={pinnedQuery.data ?? messages}
           onClose={() => setShowPinned(false)}
+          onJump={(id) => {
+            setShowPinned(false)
+            onJump(id)
+          }}
         />
       )}
     </>
