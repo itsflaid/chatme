@@ -284,10 +284,7 @@ export default function ChatHeader({
       {showReminders && (
         <ReminderListModal
           reminders={reminders}
-          onDone={(id) => {
-            onReminderDone(id)
-            setShowReminders(false)
-          }}
+          onDone={onReminderDone}
           onClose={() => setShowReminders(false)}
         />
       )}
