@@ -8,6 +8,7 @@ import { useLayoutEffect, useState, useRef } from "react"
 import { FiCopy, FiCheck, FiBell, FiBookmark, FiTrash2, FiCheckCircle, FiEdit2, FiX, FiCheckSquare, FiRefreshCw } from "react-icons/fi"
 import { ModalPortal } from "@/components/ui/ModalPortal"
 import type { OutboxItem } from "@/lib/outbox"
+import { useCloseOnBack } from "@/lib/modalHistory"
 
 type Props = {
   x: number
@@ -43,6 +44,7 @@ export default function ContextMenu({
   const [openedAt] = useState(() => Date.now())
   const GHOST_CLICK_GUARD_MS = 350
   const pointerDownAtRef = useRef<number | null>(null)
+  useCloseOnBack(onClose)
 
   function handleBackdropPointerDown() {
     pointerDownAtRef.current = Date.now()

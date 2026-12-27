@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { FiAlertTriangle, FiX } from "react-icons/fi"
 import { Dialog } from "@/components/ui/Dialog"
 import { useDeleteRoom } from "@/hooks/useRooms"
+import { skipModalBack } from "@/lib/modalHistory"
 
 type Props = {
   roomId: string
@@ -27,8 +28,9 @@ export default function DeleteRoomModal({ roomId, roomName, onClose }: Props) {
     } finally {
       setLoading(false)
     }
+    skipModalBack()
     onClose()
-    router.push("/")
+    router.replace("/")
   }
 
   return (
