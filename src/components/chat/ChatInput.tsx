@@ -1,10 +1,11 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect, useLayoutEffect } from "react"
 import { FiPlus, FiSend } from "react-icons/fi"
 import { MessageType } from "@/lib/messageType"
 import ChecklistComposer from "./modals/ChecklistComposer"
 import { useSendMessage } from "@/hooks/useMessages"
+import { readDraft, saveDraft } from "@/lib/draft"
 
 type Props = {
   roomId: string
@@ -13,7 +14,7 @@ type Props = {
 export default function ChatInput({
   roomId,
 }: Props) {
-  const [text, setText] = useState("")
+  const [text, setText] = useState(() => (typeof window === "undefined" ? "" : readDraft(roomId)))
   const [showChecklist, setShowChecklist] = useState(false)
   const [checklistLoading, setChecklistLoading] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -25,6 +26,9 @@ export default function ChatInput({
     el.style.height = "auto"
     el.style.height = Math.min(el.scrollHeight, 100) + "px"
   }
+
+  useEffect(() => saveDraft(roomId, text), [roomId, text])
+  useLayoutEffect(autoResize, [])
 
   async function handleSend() {
     if (!text.trim()) return

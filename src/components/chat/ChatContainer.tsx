@@ -268,6 +268,7 @@ function ChatContainerInner({ room, messages, loading, loadingMore, hasMore, onL
       />
 
       <ChatInput
+        key={roomId}
         roomId={roomId}
       />
 

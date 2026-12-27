@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query"
 import { queryClient, idbPersister } from "./queryClient"
+import { clearDrafts } from "./draft"
 
 const STEP_TIMEOUT_MS = 4000
 
@@ -21,6 +22,7 @@ async function removePushSubscription(unsubscribeOnServer: (endpoint: string) =>
 
 async function clearLocalData(client: QueryClient) {
   client.clear()
+  clearDrafts()
   await idbPersister.removeClient()
   if (!("caches" in window)) return
   const names = await caches.keys()
